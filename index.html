@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Questionnaire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .progress-bar {
+            background: #ecf0f1;
+            height: 8px;
+            width: 100%;
+        }
+
+        .progress {
+            background: #27ae60;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .survey-form {
+            padding: 30px;
+        }
+
+        .question-section {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+            transition: all 0.3s ease;
+        }
+
+        .question-section:hover {
+            background: #e9ecef;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .radio-group,
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .radio-option,
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="radio"],
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-prev {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-prev:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-next {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #2980b9;
+        }
+
+        .btn-submit {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #219a52;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 50px 30px;
+            display: none;
+        }
+
+        .success-message h2 {
+            color: #27ae60;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .success-message p {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .survey-form {
+                padding: 20px;
+            }
+            
+            .question-section {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Survey Questionnaire</h1>
+            <p>Please share your opinions - it will only take a few minutes</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+
+        <form id="surveyForm" class="survey-form">
+            <!-- Section 1: Personal Information -->
+            <div class="form-section active" id="section1">
+                <div class="question-section">
+                    <div class="question-text">1. What is your nationality? <span class="required">*</span></div>
+                    <div class="input-group">
+                        <input type="text" id="nationality" name="nationality" placeholder="Enter your nationality" required>
+                        <div class="error-message" id="nationalityError">Please enter your nationality</div>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <div class="question-text">2. Do you frequently use stationery items? <span class="required">*</span></div>
+                    <div class="input-group">
+                        <select id="stationeryUsage" name="stationeryUsage" required>
+                            <option value="">Select an option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="Sometimes">Sometimes</option>
+                        </select>
+                        <div class="error-message" id="stationeryError">Please select an option</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <div></div> <!-- Empty div for spacing -->
+                    <button type="button" class="btn btn-next" onclick="nextSection(1)">Next</button>
+                </div>
+            </div>
+
+            <!-- Section 2: Preferences -->
+            <div class="form-section" id="section2">
+                <div class="question-section">
+                    <div class="question-text">3. Do you purchase eco-friendly stationery? <span class="required">*</span></div>
+                    <div class="input-group">
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="ecoFriendly" value="Always" required> Always
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="ecoFriendly" value="Often"> Often
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="ecoFriendly" value="Sometimes"> Sometimes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="ecoFriendly" value="Rarely"> Rarely
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="ecoFriendly" value="Never"> Never
+                            </label>
+                        </div>
+                        <div class="error-message" id="ecoFriendlyError">Please select an option</div>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <div class="question-text">4. Do you draw/paint? <span class="required">*</span></div>
+                    <div class="input-group">
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="drawing" value="Yes" required onclick="togglePaintingType(true)"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="drawing" value="No" onclick="togglePaintingType(false)"> No
+                            </label>
+                        </div>
+                        <div class="error-message" id="drawingError">Please select an option</div>
+                    </div>
+                </div>
+
+                <div class="question-section" id="paintingTypeSection" style="display: none;">
+                    <div class="question-text">4a. What type of painting do you prefer?</div>
+                    <div class="input-group">
+                        <select id="paintingType" name="paintingType">
+                            <option value="">Select preferred type</option>
+                            <option value="Acrylic">Acrylic</option>
+                            <option value="Oil">Oil Painting</option>
+                            <option value="Sketch">Sketch/Drawing</option>
+                            <option value="Watercolor">Watercolor</option>
+                            <option value="Mixed">Mixed/Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-prev" onclick="prevSection(2)">Previous</button>
+                    <button type="button" class="btn btn-next" onclick="nextSection(2)">Next</button>
+                </div>
+            </div>
+
+            <!-- Section 3: Interests -->
+            <div class="form-section" id="section3">
+                <div class="question-section">
+                    <div class="question-text">5. Would you be interested in an art supply kit with drawing tutorials? <span class="required">*</span></div>
+                    <div class="input-group">
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="artKit" value="Very Interested" required> Very Interested
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="artKit" value="Somewhat Interested"> Somewhat Interested
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="artKit" value="Neutral"> Neutral
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="artKit" value="Not Interested"> Not Interested
+                            </label>
+                        </div>
+                        <div class="error-message" id="artKitError">Please select an option</div>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <div class="question-text">6. If you have children, would you encourage them to learn drawing? <span class="required">*</span></div>
+                    <div class="input-group">
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="childrenDrawing" value="Definitely Yes" required> Definitely Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="childrenDrawing" value="Probably Yes"> Probably Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="childrenDrawing" value="Neutral"> Neutral
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="childrenDrawing" value="Probably No"> Probably No
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="childrenDrawing" value="Definitely No"> Definitely No
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="childrenDrawing" value="Not Applicable"> Not Applicable (No children)
+                            </label>
+                        </div>
+                        <div class="error-message" id="childrenDrawingError">Please select an option</div>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <div class="question-text">7. Any additional comments or suggestions?</div>
+                    <div class="input-group">
+                        <textarea id="comments" name="comments" placeholder="Share any additional thoughts..."></textarea>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-prev" onclick="prevSection(3)">Previous</button>
+                    <button type="button" class="btn btn-submit" onclick="submitSurvey()">Submit Survey</button>
+                </div>
+            </div>
+
+            <!-- Success Message -->
+            <div class="success-message" id="successMessage">
+                <h2>✅ Thank You!</h2>
+                <p>Your survey has been submitted successfully.</p>
+                <p>We appreciate your time and valuable feedback.</p>
+                <button type="button" class="btn btn-submit" onclick="resetSurvey()">Take Another Survey</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let currentSection = 1;
+        const totalSections = 3;
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = (currentSection / totalSections) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        // Show/hide painting type based on drawing selection
+        function togglePaintingType(show) {
+            const paintingSection = document.getElementById('paintingTypeSection');
+            paintingSection.style.display = show ? 'block' : 'none';
+            if (!show) {
+                document.getElementById('paintingType').value = '';
+            }
+        }
+
+        // Navigation functions
+        function nextSection(current) {
+            if (validateSection(current)) {
+                document.getElementById('section' + current).classList.remove('active');
+                currentSection = current + 1;
+                document.getElementById('section' + currentSection).classList.add('active');
+                updateProgress();
+            }
+        }
+
+        function prevSection(current) {
+            document.getElementById('section' + current).classList.remove('active');
+            currentSection = current - 1;
+            document.getElementById('section' + currentSection).classList.add('active');
+            updateProgress();
+        }
+
+        // Section validation
+        function validateSection(section) {
+            let isValid = true;
+
+            if (section === 1) {
+                const nationality = document.getElementById('nationality').value.trim();
+                const stationery = document.getElementById('stationeryUsage').value;
+
+                if (!nationality) {
+                    showError('nationalityError');
+                    isValid = false;
+                } else {
+                    hideError('nationalityError');
+                }
+
+                if (!stationery) {
+                    showError('stationeryError');
+                    isValid = false;
+                } else {
+                    hideError('stationeryError');
+                }
+            }
+            else if (section === 2) {
+                const ecoFriendly = document.querySelector('input[name="ecoFriendly"]:checked');
+                const drawing = document.querySelector('input[name="drawing"]:checked');
+
+                if (!ecoFriendly) {
+                    showError('ecoFriendlyError');
+                    isValid = false;
+                } else {
+                    hideError('ecoFriendlyError');
+                }
+
+                if (!drawing) {
+                    showError('drawingError');
+                    isValid = false;
+                } else {
+                    hideError('drawingError');
+                }
+            }
+            else if (section === 3) {
+                const artKit = document.querySelector('input[name="artKit"]:checked');
+                const childrenDrawing = document.querySelector('input[name="childrenDrawing"]:checked');
+
+                if (!artKit) {
+                    showError('artKitError');
+                    isValid = false;
+                } else {
+                    hideError('artKitError');
+                }
+
+                if (!childrenDrawing) {
+                    showError('childrenDrawingError');
+                    isValid = false;
+                } else {
+                    hideError('childrenDrawingError');
+                }
+            }
+
+            return isValid;
+        }
+
+        function showError(errorId) {
+            document.getElementById(errorId).style.display = 'block';
+        }
+
+        function hideError(errorId) {
+            document.getElementById(errorId).style.display = 'none';
+        }
+
+        // Submit survey
+        function submitSurvey() {
+            if (validateSection(3)) {
+                // Collect all form data
+                const formData = {
+                    nationality: document.getElementById('nationality').value,
+                    stationeryUsage: document.getElementById('stationeryUsage').value,
+                    ecoFriendly: document.querySelector('input[name="ecoFriendly"]:checked').value,
+                    drawing: document.querySelector('input[name="drawing"]:checked').value,
+                    paintingType: document.getElementById('paintingType').value,
+                    artKit: document.querySelector('input[name="artKit"]:checked').value,
+                    childrenDrawing: document.querySelector('input[name="childrenDrawing"]:checked').value,
+                    comments: document.getElementById('comments').value,
+                    timestamp: new Date().toISOString()
+                };
+
+                // Here you would typically send the data to a server
+                console.log('Survey Data:', formData);
+                
+                // Show success message
+                document.getElementById('section3').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('progressBar').style.background = '#27ae60';
+            }
+        }
+
+        // Reset survey
+        function resetSurvey() {
+            document.getElementById('surveyForm').reset();
+            document.getElementById('successMessage').style.display = 'none';
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            currentSection = 1;
+            document.getElementById('section1').classList.add('active');
+            updateProgress();
+            document.getElementById('progressBar').style.background = '#27ae60';
+            togglePaintingType(false);
+        }
+
+        // Initialize progress bar
+        updateProgress();
+    </script>
+</body>
+</html>
